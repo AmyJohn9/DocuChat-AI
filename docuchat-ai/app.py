@@ -207,6 +207,9 @@ def main() -> None:
 
     if st.session_state.index_error:
         st.error(st.session_state.index_error)
+        if st.button("Retry indexing"):
+            st.session_state.index_key = None
+            st.rerun()
         return
 
     if st.session_state.summary:
@@ -217,6 +220,11 @@ def main() -> None:
                 f"Indexed {len(st.session_state.file_names)} file(s) • "
                 f"{st.session_state.chunk_count} searchable chunks"
             )
+    elif st.session_state.chunk_count > 0:
+        st.caption(
+            f"Indexed {len(st.session_state.file_names)} file(s) • "
+            f"{st.session_state.chunk_count} searchable chunks"
+        )
 
     pending_question = st.session_state.pop("pending_question", None)
 

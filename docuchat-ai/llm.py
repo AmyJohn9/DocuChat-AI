@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import os
+from pathlib import Path
 import re
 from typing import Literal
 
@@ -12,6 +13,7 @@ from google.genai import types
 
 from retriever import RetrievedChunk
 
+_ENV_PATH = Path(__file__).resolve().parent / ".env"
 NOT_FOUND_RESPONSE = "I couldn't find this in the document."
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 FALLBACK_GEMINI_MODEL = "gemini-3.5-flash-lite"
@@ -50,15 +52,21 @@ class DocumentInsights:
     suggested_questions: list[str]
 
 
-def _get_model_name() -> str:
+def _load_env() -> None:
     load_dotenv()
+    if _ENV_PATH.exists():
+        load_dotenv(dotenv_path=_ENV_PATH)
+
+
+def _get_model_name() -> str:
+    _load_env()
     model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip()
     return model or DEFAULT_GEMINI_MODEL
 
 
 def _get_client() -> genai.Client:
-    load_dotenv()
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    _load_env()
+    api_key = os.getenv("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     if not api_key or api_key == "your_gemini_api_key_here":
         raise MissingAPIKeyError(
             "GEMINI_API_KEY is missing. Add your Gemini API key to the .env file and restart the app."
