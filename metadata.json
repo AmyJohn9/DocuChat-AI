@@ -1,0 +1,6 @@
+{
+  "name": "DocuChat AI",
+  "description": "Grounded RAG PDF chatbot with TF-IDF retrieval, hallucination guard, page-level citations, and Gemini answers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
